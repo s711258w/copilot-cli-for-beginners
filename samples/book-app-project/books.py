@@ -70,3 +70,16 @@ class BookCollection:
     def find_by_author(self, author: str) -> List[Book]:
         """Find all books by a given author."""
         return [b for b in self.books if b.author.lower() == author.lower()]
+
+    def list_by_year(self, start: int, end: Optional[int] = None) -> List[Book]:
+        """Return books published between start and end years (inclusive).
+
+        Backward-compatible: if end is None, treat start as a single year.
+        If start > end, the values are swapped so the function always returns
+        books where year is between min(start,end) and max(start,end) inclusive.
+        """
+        if end is None:
+            end = start
+        if start > end:
+            start, end = end, start
+        return [b for b in self.books if start <= b.year <= end]

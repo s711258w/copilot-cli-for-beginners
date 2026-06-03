@@ -51,3 +51,39 @@ def test_remove_book_invalid():
     collection = BookCollection()
     result = collection.remove_book("Nonexistent Book")
     assert result is False
+
+
+def test_list_by_year_single_year():
+    collection = BookCollection()
+    collection.add_book("Book A", "Author", 2000)
+    collection.add_book("Book B", "Author", 2001)
+    result = collection.list_by_year(2000)
+    assert len(result) == 1
+    assert result[0].title == "Book A"
+
+
+def test_list_by_year_range_inclusive():
+    collection = BookCollection()
+    collection.add_book("Old Book", "Author", 1990)
+    collection.add_book("Middle Book", "Author", 2000)
+    collection.add_book("New Book", "Author", 2010)
+    result = collection.list_by_year(1990, 2000)
+    assert len(result) == 2
+    titles = [b.title for b in result]
+    assert "Old Book" in titles and "Middle Book" in titles
+
+
+def test_list_by_year_no_matches():
+    collection = BookCollection()
+    collection.add_book("Book", "Author", 1980)
+    result = collection.list_by_year(1990, 1995)
+    assert result == []
+
+
+def test_list_by_year_start_greater_than_end():
+    collection = BookCollection()
+    collection.add_book("A", "Author", 2005)
+    collection.add_book("B", "Author", 2010)
+    result = collection.list_by_year(2010, 2005)
+    titles = [b.title for b in result]
+    assert "A" in titles and "B" in titles
