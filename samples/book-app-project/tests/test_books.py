@@ -87,3 +87,52 @@ def test_list_by_year_start_greater_than_end():
     result = collection.list_by_year(2010, 2005)
     titles = [b.title for b in result]
     assert "A" in titles and "B" in titles
+
+
+def test_add_book_empty_title():
+    collection = BookCollection()
+    with pytest.raises(ValueError):
+        collection.add_book("", "Author", 2020)
+
+
+def test_add_book_whitespace_title():
+    collection = BookCollection()
+    with pytest.raises(ValueError):
+        collection.add_book("   ", "Author", 2020)
+
+
+# Tests for current behavior before refactoring
+
+def test_list_books_returns_live_list():
+    collection = BookCollection()
+    collection.add_book("Live", "Author", 2000)
+    books = collection.list_books()
+    # Mutate returned list; current implementation returns the live list
+    books.clear()
+    assert len(collection.list_books()) == 0
+
+
+def test_load_with_malformed_entry_raises(tmp_path, monkeypatch):
+    temp_file = tmp_path / "data.json"
+    # Missing 'title' field will cause Book(**b) to raise TypeError
+    temp_file.write_text('[{"author":"NoTitle","year":2000,"read":false}]')
+    monkeypatch.setattr(books, "DATA_FILE", str(temp_file))
+    with pytest.raises(TypeError):
+        BookCollection()
+
+
+def test_save_raises_on_io_error(tmp_path, monkeypatch):
+    import builtins
+
+    temp_file = tmp_path / "data.json"
+    temp_file.write_text("[]")
+    monkeypatch.setattr(books, "DATA_FILE", str(temp_file))
+    collection = BookCollection()
+
+    def fake_replace(src, dst):
+        raise OSError("simulated disk error")
+
+    import os
+    monkeypatch.setattr(os, "replace", fake_replace)
+    with pytest.raises(OSError):
+        collection.add_book("X", "Author", 2001)
